@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - User Management</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/profile.css">
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-header">
+            <h1>Edit Profile</h1>
+            <p>Update your account information</p>
+            <div class="profile-nav">
+                <a href="/dashboard.html">&larr; Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="profile-content">
+            <div id="profile-success" class="success-message" data-testid="profile-success"></div>
+            <div id="profile-error" class="error-message" data-testid="profile-error"></div>
+
+            <form id="profile-form" class="profile-form" novalidate>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        data-testid="profile-username"
+                        disabled
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        data-testid="profile-email"
+                        
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="firstName">First Name *</label>
+                    <input
+                        type="text"
+                        id="firstName"
+                        name="firstName"
+                        data-testid="profile-first-name"
+                        
+                        autocomplete="given-name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Last Name *</label>
+                    <input
+                        type="text"
+                        id="lastName"
+                        name="lastName"
+                        data-testid="profile-last-name"
+                        
+                        autocomplete="family-name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phoneNumber">Phone Number</label>
+                    <input
+                        type="tel"
+                        id="phoneNumber"
+                        name="phoneNumber"
+                        data-testid="profile-phone"
+                        autocomplete="tel"
+                    >
+                </div>
+
+                <div class="form-actions">
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        data-testid="profile-save"
+                    >
+                        Save Changes
+                    </button>
+                    <button
+                        type="button"
+                        id="cancel-btn"
+                        class="btn btn-secondary"
+                        data-testid="profile-cancel"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </form>
+
+            <div class="danger-zone">
+                <h3>Danger Zone</h3>
+                <p>Once you delete your account, there is no going back. Please be certain.</p>
+                <button
+                    id="delete-account-btn"
+                    class="btn btn-danger"
+                    data-testid="profile-delete"
+                >
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal" data-testid="delete-modal">
+        <div class="modal-content danger">
+            <div class="modal-header">
+                <h3>Delete Account</h3>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete your account? This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button
+                    id="delete-cancel-btn"
+                    class="btn btn-secondary"
+                    data-testid="delete-cancel"
+                >
+                    Cancel
+                </button>
+                <button
+                    id="delete-confirm-btn"
+                    class="btn btn-danger"
+                    data-testid="delete-confirm"
+                >
+                    Delete My Account
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/auth-utils.js"></script>
+    <script src="/js/api-client.js"></script>
+    <script src="/js/validators.js"></script>
+    <script src="/js/ui-helpers.js"></script>
+    <script src="/js/profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+// API Configuration
+const API_BASE_URL = 'http://localhost:8080';
+const TOKEN_KEY = 'authToken';
+
+// Export for use in other modules
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { API_BASE_URL, TOKEN_KEY };
+}

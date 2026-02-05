@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>User Management System - Architecture & Flow Diagram</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #95a5a6;
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+        h3 {
+            color: #555;
+            margin-top: 20px;
+        }
+        h4 {
+            color: #666;
+        }
+        code {
+            background-color: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 15px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+        @media print {
+            body {
+                max-width: 100%;
+                padding: 10px;
+            }
+            h1 {
+                page-break-before: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+<h1>User Management System - Architecture & Flow Diagram</h1>
+
+<h2>📋 Table of Contents</h2>
+<p>1. [System Overview](#system-overview)</p>
+<p>2. [Architecture Diagram](#architecture-diagram)</p>
+<p>3. [Technology Stack](#technology-stack)</p>
+<p>4. [User Journey Flows](#user-journey-flows)</p>
+<p>5. [API Endpoints](#api-endpoints)</p>
+<p>6. [Authentication Flow](#authentication-flow)</p>
+<p>7. [Database Schema](#database-schema)</p>
+<p>8. [Security Architecture](#security-architecture)</p>
+
+<p>---</p>
+
+<h2>1. System Overview</h2>
+
+<h3>Application Type</h3>
+<strong>Full-Stack User Management System</strong> with JWT-based authentication and role-based access control.
+
+<h3>Key Features</h3>
+<ul><li>✅ User Registration & Login</li>
+<li>✅ JWT Token-based Authentication</li>
+<li>✅ Role-Based Access Control (USER, ADMIN)</li>
+<li>✅ CRUD Operations on Users</li>
+<li>✅ Profile Management</li>
+<li>✅ Admin-only User Deletion</li>
+<li>✅ RESTful API Architecture</li>
+<li>✅ Responsive React Frontend</li>
+</ul>
+<p>---</p>
+
+<h2>2. Architecture Diagram</h2>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+<p>│                        CLIENT LAYER                              │</p>
+<p>│  ┌──────────────────────────────────────────────────────────┐   │</p>
+<p>│  │           React Frontend (Port 3000)                      │   │</p>
+<p>│  │  ┌────────┐  ┌────────┐  ┌─────────┐  ┌──────────┐      │   │</p>
+<p>│  │  │ Login  │  │ Signup │  │ Profile │  │ UserList │      │   │</p>
+<p>│  │  └────────┘  └────────┘  └─────────┘  └──────────┘      │   │</p>
+<p>│  │                                                            │   │</p>
+<p>│  │  ┌─────────────────────────────────────────────────┐     │   │</p>
+<p>│  │  │     Axios API Service (HTTP Client)             │     │   │</p>
+<p>│  │  │  - JWT Token Management                         │     │   │</p>
+<p>│  │  │  - Request Interceptors                         │     │   │</p>
+<p>│  │  │  - Error Handling                               │     │   │</p>
+<p>│  │  └─────────────────────────────────────────────────┘     │   │</p>
+<p>│  └──────────────────────────────────────────────────────────┘   │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</p>
+<p>                              │</p>
+<p>                              │ HTTP/HTTPS</p>
+<p>                              │ REST API Calls</p>
+<p>                              ▼</p>
+<p>┌─────────────────────────────────────────────────────────────────┐</p>
+<p>│                    APPLICATION LAYER                             │</p>
+<p>│  ┌──────────────────────────────────────────────────────────┐   │</p>
+<p>│  │      Spring Boot Application (Port 8080)                 │   │</p>
+<p>│  │                                                            │   │</p>
+<p>│  │  ┌──────────────────────────────────────────────────┐    │   │</p>
+<p>│  │  │          Security Layer                          │    │   │</p>
+<p>│  │  │  ┌────────────────────────────────────────┐     │    │   │</p>
+<p>│  │  │  │  JWT Authentication Filter             │     │    │   │</p>
+<p>│  │  │  │  - Extracts JWT from Header            │     │    │   │</p>
+<p>│  │  │  │  - Validates Token                     │     │    │   │</p>
+<p>│  │  │  │  - Sets Authentication Context         │     │    │   │</p>
+<p>│  │  │  └────────────────────────────────────────┘     │    │   │</p>
+<p>│  │  │  ┌────────────────────────────────────────┐     │    │   │</p>
+<p>│  │  │  │  CORS Configuration                    │     │    │   │</p>
+<p>│  │  │  │  - Allows React App Origin             │     │    │   │</p>
+<p>│  │  │  └────────────────────────────────────────┘     │    │   │</p>
+<p>│  │  └──────────────────────────────────────────────────┘    │   │</p>
+<p>│  │                                                            │   │</p>
+<p>│  │  ┌──────────────────────────────────────────────────┐    │   │</p>
+<p>│  │  │          REST Controllers                        │    │   │</p>
+<p>│  │  │  ┌──────────────┐  ┌──────────────────────┐     │    │   │</p>
+<p>│  │  │  │ AuthController│  │  UserController      │     │    │   │</p>
+<p>│  │  │  │ - signup()   │  │  - getUser()         │     │    │   │</p>
+<p>│  │  │  │ - login()    │  │  - getAllUsers()     │     │    │   │</p>
+<p>│  │  │  │ - validate() │  │  - updateUser()      │     │    │   │</p>
+<p>│  │  │  │              │  │  - deleteUser()      │     │    │   │</p>
+<p>│  │  │  └──────────────┘  └──────────────────────┘     │    │   │</p>
+<p>│  │  └──────────────────────────────────────────────────┘    │   │</p>
+<p>│  │                                                            │   │</p>
+<p>│  │  ┌──────────────────────────────────────────────────┐    │   │</p>
+<p>│  │  │          Service Layer                           │    │   │</p>
+<p>│  │  │  ┌──────────────┐  ┌──────────────────────┐     │    │   │</p>
+<p>│  │  │  │  AuthService │  │   UserService        │     │    │   │</p>
+<p>│  │  │  │  - signup()  │  │   - registerUser()   │     │    │   │</p>
+<p>│  │  │  │  - login()   │  │   - getAllUsers()    │     │    │   │</p>
+<p>│  │  │  │  - validate()│  │   - getUserById()    │     │    │   │</p>
+<p>│  │  │  │              │  │   - updateUser()     │     │    │   │</p>
+<p>│  │  │  │              │  │   - deleteUser()     │     │    │   │</p>
+<p>│  │  │  └──────────────┘  └──────────────────────┘     │    │   │</p>
+<p>│  │  └──────────────────────────────────────────────────┘    │   │</p>
+<p>│  │                                                            │   │</p>
+<p>│  │  ┌──────────────────────────────────────────────────┐    │   │</p>
+<p>│  │  │          Repository Layer (JPA)                  │    │   │</p>
+<p>│  │  │  ┌─────────────────────────────────────────┐     │    │   │</p>
+<p>│  │  │  │      UserRepository                     │     │    │   │</p>
+<p>│  │  │  │      - findByUsername()                 │     │    │   │</p>
+<p>│  │  │  │      - findByEmail()                    │     │    │   │</p>
+<p>│  │  │  │      - existsByUsername()               │     │    │   │</p>
+<p>│  │  │  │      - existsByRole()                   │     │    │   │</p>
+<p>│  │  │  └─────────────────────────────────────────┘     │    │   │</p>
+<p>│  │  └──────────────────────────────────────────────────┘    │   │</p>
+<p>│  │                                                            │   │</p>
+<p>│  │  ┌──────────────────────────────────────────────────┐    │   │</p>
+<p>│  │  │          Utilities                               │    │   │</p>
+<p>│  │  │  - JwtTokenProvider                              │    │   │</p>
+<p>│  │  │  - PasswordEncoder (BCrypt)                      │    │   │</p>
+<p>│  │  │  - Exception Handlers                            │    │   │</p>
+<p>│  │  └──────────────────────────────────────────────────┘    │   │</p>
+<p>│  └──────────────────────────────────────────────────────────┘   │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</p>
+<p>                              │</p>
+<p>                              │ JPA/Hibernate</p>
+<p>                              ▼</p>
+<p>┌─────────────────────────────────────────────────────────────────┐</p>
+<p>│                    DATA LAYER                                    │</p>
+<p>│  ┌──────────────────────────────────────────────────────────┐   │</p>
+<p>│  │           H2 In-Memory Database                          │   │</p>
+<p>│  │                                                            │   │</p>
+<p>│  │  ┌─────────────────────────────────────────────────┐     │   │</p>
+<p>│  │  │              users Table                        │     │   │</p>
+<p>│  │  │  - id (PK)                                      │     │   │</p>
+<p>│  │  │  - username (UNIQUE)                            │     │   │</p>
+<p>│  │  │  - email (UNIQUE)                               │     │   │</p>
+<p>│  │  │  - password (ENCRYPTED)                         │     │   │</p>
+<p>│  │  │  - first_name                                   │     │   │</p>
+<p>│  │  │  - last_name                                    │     │   │</p>
+<p>│  │  │  - phone_number                                 │     │   │</p>
+<p>│  │  │  - role (USER/ADMIN)                            │     │   │</p>
+<p>│  │  │  - is_active                                    │     │   │</p>
+<p>│  │  │  - created_at                                   │     │   │</p>
+<p>│  │  │  - updated_at                                   │     │   │</p>
+<p>│  │  └─────────────────────────────────────────────────┘     │   │</p>
+<p>│  └──────────────────────────────────────────────────────────┘   │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</code></pre></p>
+
+<p>---</p>
+
+<h2>3. Technology Stack</h2>
+
+<h3>Frontend</h3>
+<pre><code>┌─────────────────────────────────┐
+<p>│   React 18                      │</p>
+<p>│   - Functional Components       │</p>
+<p>│   - Hooks (useState, useEffect) │</p>
+<p>│   - Modern ES6+ JavaScript      │</p>
+<p>├─────────────────────────────────┤</p>
+<p>│   Axios                         │</p>
+<p>│   - HTTP Client                 │</p>
+<p>│   - Interceptors                │</p>
+<p>│   - Token Management            │</p>
+<p>├─────────────────────────────────┤</p>
+<p>│   CSS3                          │</p>
+<p>│   - Responsive Design           │</p>
+<p>│   - Flexbox & Grid              │</p>
+<p>│   - Animations                  │</p>
+<p>└─────────────────────────────────┘</code></pre></p>
+
+<h3>Backend</h3>
+<pre><code>┌─────────────────────────────────┐
+<p>│   Spring Boot 3.2.1             │</p>
+<p>│   - Spring Web                  │</p>
+<p>│   - Spring Security             │</p>
+<p>│   - Spring Data JPA             │</p>
+<p>│   - Spring Validation           │</p>
+<p>├─────────────────────────────────┤</p>
+<p>│   JWT (JJWT 0.12.3)            │</p>
+<p>│   - Token Generation            │</p>
+<p>│   - Token Validation            │</p>
+<p>│   - Claims Extraction           │</p>
+<p>├─────────────────────────────────┤</p>
+<p>│   H2 Database                   │</p>
+<p>│   - In-Memory                   │</p>
+<p>│   - JPA/Hibernate               │</p>
+<p>├─────────────────────────────────┤</p>
+<p>│   Swagger/OpenAPI 3             │</p>
+<p>│   - API Documentation           │</p>
+<p>│   - Interactive Testing         │</p>
+<p>├─────────────────────────────────┤</p>
+<p>│   SLF4J + Logback              │</p>
+<p>│   - Comprehensive Logging       │</p>
+<p>└─────────────────────────────────┘</code></pre></p>
+
+<p>---</p>
+
+<h2>4. User Journey Flows</h2>
+
+<h3>4.1 New User Signup Flow</h3>
+
+<pre><code>┌─────────┐
+<p>│  START  │</p>
+<p>└────┬────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User Opens Application  │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Sees Login Page         │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Clicks "Sign up here"   │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Signup Form Displayed               │</p>
+<p>│ Fields:                             │</p>
+<p>│ - First Name, Last Name             │</p>
+<p>│ - Username, Email                   │</p>
+<p>│ - Password, Confirm Password        │</p>
+<p>│ - Phone Number (optional)           │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User Fills Form         │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Validates Input         │</p>
+<p>│ - Password Match?       │</p>
+<p>│ - Valid Email?          │</p>
+<p>│ - Required Fields?      │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Invalid ───┐</p>
+<p>     │               ▼</p>
+<p>     │         ┌──────────────┐</p>
+<p>     │         │ Show Errors  │</p>
+<p>     │         └──────┬───────┘</p>
+<p>     │                │</p>
+<p>     │                └──── (Back to Form)</p>
+<p>     │</p>
+<p>     ▼ Valid</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ POST /api/auth/signup               │</p>
+<p>│ Request Body:                       │</p>
+<p>│ {                                   │</p>
+<p>│   username, email, password,        │</p>
+<p>│   firstName, lastName, phoneNumber  │</p>
+<p>│ }                                   │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Backend Processing:                 │</p>
+<p>│ 1. Check if username exists         │</p>
+<p>│ 2. Check if email exists            │</p>
+<p>│ 3. Encrypt password (BCrypt)        │</p>
+<p>│ 4. Assign role = USER               │</p>
+<p>│ 5. Save to database                 │</p>
+<p>│ 6. Generate JWT token               │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Error ───┐</p>
+<p>     │             ▼</p>
+<p>     │      ┌────────────────────┐</p>
+<p>     │      │ 409 Conflict       │</p>
+<p>     │      │ Username/Email     │</p>
+<p>     │      │ Already Exists     │</p>
+<p>     │      └────────┬───────────┘</p>
+<p>     │               │</p>
+<p>     │               └──── (Show Error)</p>
+<p>     │</p>
+<p>     ▼ Success</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Response 201 Created:               │</p>
+<p>│ {                                   │</p>
+<p>│   token: "eyJhbGc...",              │</p>
+<p>│   type: "Bearer",                   │</p>
+<p>│   expiresIn: 86400000,              │</p>
+<p>│   user: { id, username, email,      │</p>
+<p>│           role: "USER", ... }       │</p>
+<p>│ }                                   │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Store Token in          │</p>
+<p>│ localStorage            │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Redirect to User List   │</p>
+<p>│ (Logged In)             │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌──────┐</p>
+<p>│ END  │</p>
+<p>└──────┘</code></pre></p>
+
+<h3>4.2 User Login Flow</h3>
+
+<pre><code>┌─────────┐
+<p>│  START  │</p>
+<p>└────┬────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User on Login Page      │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Login Form:                         │</p>
+<p>│ - Username/Email                    │</p>
+<p>│ - Password                          │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User Enters Credentials │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ POST /api/auth/login                │</p>
+<p>│ {                                   │</p>
+<p>│   username: "john",                 │</p>
+<p>│   password: "password123"           │</p>
+<p>│ }                                   │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Backend Processing:                 │</p>
+<p>│ 1. Find user by username/email      │</p>
+<p>│ 2. Verify password (BCrypt)         │</p>
+<p>│ 3. Check if account is active       │</p>
+<p>│ 4. Generate JWT with role           │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Invalid ───┐</p>
+<p>     │               ▼</p>
+<p>     │        ┌──────────────────┐</p>
+<p>     │        │ 401 Unauthorized │</p>
+<p>     │        │ Invalid          │</p>
+<p>     │        │ Credentials      │</p>
+<p>     │        └────────┬─────────┘</p>
+<p>     │                 │</p>
+<p>     │                 └──── (Show Error)</p>
+<p>     │</p>
+<p>     ▼ Valid</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Response 200 OK:                    │</p>
+<p>│ {                                   │</p>
+<p>│   token: "eyJhbGc...",              │</p>
+<p>│   expiresIn: 86400000,              │</p>
+<p>│   user: {                           │</p>
+<p>│     id, username, email,            │</p>
+<p>│     role: "USER" or "ADMIN"         │</p>
+<p>│   }                                 │</p>
+<p>│ }                                   │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Store Token & User      │</p>
+<p>│ in localStorage         │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Set Authentication      │</p>
+<p>│ State to true           │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Redirect to User List   │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌──────┐</p>
+<p>│ END  │</p>
+<p>└──────┘</code></pre></p>
+
+<h3>4.3 View All Users Flow</h3>
+
+<pre><code>┌─────────┐
+<p>│  START  │</p>
+<p>└────┬────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User Logged In          │</p>
+<p>│ On User List Page       │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Component Loads                     │</p>
+<p>│ useEffect() triggered               │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ GET /api/users/getAllUsers          │</p>
+<p>│ Headers:                            │</p>
+<p>│   Authorization: Bearer <token>     │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ JWT Filter Intercepts:              │</p>
+<p>│ 1. Extract token from header        │</p>
+<p>│ 2. Validate token                   │</p>
+<p>│ 3. Extract username & role          │</p>
+<p>│ 4. Load user details                │</p>
+<p>│ 5. Set SecurityContext              │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Invalid Token ───┐</p>
+<p>     │                     ▼</p>
+<p>     │              ┌──────────────┐</p>
+<p>     │              │ 401/403      │</p>
+<p>     │              │ Unauthorized │</p>
+<p>     │              └──────┬───────┘</p>
+<p>     │                     │</p>
+<p>     │                     └──── (Redirect to Login)</p>
+<p>     │</p>
+<p>     ▼ Valid</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ UserService.getAllUsers()           │</p>
+<p>│ - Fetch all users from DB           │</p>
+<p>│ - Convert to UserResponse DTOs      │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Response 200 OK:                    │</p>
+<p>│ [                                   │</p>
+<p>│   {                                 │</p>
+<p>│     id: 1,                          │</p>
+<p>│     username: "admin",              │</p>
+<p>│     email: "admin@...",             │</p>
+<p>│     role: "ADMIN",                  │</p>
+<p>│     ...                             │</p>
+<p>│   },                                │</p>
+<p>│   { ... }                           │</p>
+<p>│ ]                                   │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Render User Table       │</p>
+<p>│ - Display all users     │</p>
+<p>│ - Show role badges      │</p>
+<p>│ - Delete button         │</p>
+<p>│   (if current user      │</p>
+<p>│    is ADMIN)            │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌──────┐</p>
+<p>│ END  │</p>
+<p>└──────┘</code></pre></p>
+
+<h3>4.4 Delete User Flow (Admin Only)</h3>
+
+<pre><code>┌─────────┐
+<p>│  START  │</p>
+<p>└────┬────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Admin Logged In         │</p>
+<p>│ On User List Page       │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Sees Delete Button      │</p>
+<p>│ (role === "ADMIN")      │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Clicks Delete for       │</p>
+<p>│ User ID: 5              │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Confirmation Dialog     │</p>
+<p>│ "Are you sure?"         │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Cancel ───┐</p>
+<p>     │              ▼</p>
+<p>     │         (No Action)</p>
+<p>     │</p>
+<p>     ▼ Confirm</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ DELETE /api/users/deleteUser?id=5   │</p>
+<p>│ Headers:                            │</p>
+<p>│   Authorization: Bearer <token>     │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ JWT Filter + Security Check:        │</p>
+<p>│ 1. Validate token                   │</p>
+<p>│ 2. Check if user has ADMIN role     │</p>
+<p>│ 3. @PreAuthorize("hasRole('ADMIN')")│</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Not Admin ───┐</p>
+<p>     │                 ▼</p>
+<p>     │          ┌──────────────┐</p>
+<p>     │          │ 403 Forbidden│</p>
+<p>     │          │ Access Denied│</p>
+<p>     │          └──────┬───────┘</p>
+<p>     │                 │</p>
+<p>     │                 └──── (Show Error)</p>
+<p>     │</p>
+<p>     ▼ Is Admin</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ UserService.deleteUser(5):          │</p>
+<p>│ 1. Find user by ID                  │</p>
+<p>│ 2. Delete from database             │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Not Found ───┐</p>
+<p>     │                 ▼</p>
+<p>     │          ┌──────────────┐</p>
+<p>     │          │ 404 Not Found│</p>
+<p>     │          └──────┬───────┘</p>
+<p>     │                 │</p>
+<p>     │                 └──── (Show Error)</p>
+<p>     │</p>
+<p>     ▼ Success</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Response 200 OK:                    │</p>
+<p>│ {                                   │</p>
+<p>│   message: "User account deleted    │</p>
+<p>│             successfully"           │</p>
+<p>│ }                                   │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Show Success Message    │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Refresh User List       │</p>
+<p>│ (Re-fetch all users)    │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌──────┐</p>
+<p>│ END  │</p>
+<p>└──────┘</code></pre></p>
+
+<h3>4.5 Update Profile Flow</h3>
+
+<pre><code>┌─────────┐
+<p>│  START  │</p>
+<p>└────┬────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User Logged In          │</p>
+<p>│ Clicks "My Profile"     │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ GET /api/users/getUser              │</p>
+<p>│ Headers: Authorization: Bearer ...  │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Display Profile         │</p>
+<p>│ - View Mode             │</p>
+<p>│ - User Details          │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User Clicks             │</p>
+<p>│ "Edit Profile"          │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Switch to Edit Mode     │</p>
+<p>│ - Editable Form         │</p>
+<p>│ - Pre-filled Data       │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ User Modifies:          │</p>
+<p>│ - First Name            │</p>
+<p>│ - Last Name             │</p>
+<p>│ - Email                 │</p>
+<p>│ - Phone Number          │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Clicks "Save Changes"   │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ PUT /api/users/updateUser           │</p>
+<p>│ Headers: Authorization: Bearer ...  │</p>
+<p>│ Body: {                             │</p>
+<p>│   firstName: "Updated",             │</p>
+<p>│   lastName: "Name",                 │</p>
+<p>│   email: "new@email.com",           │</p>
+<p>│   phoneNumber: "1234567890"         │</p>
+<p>│ }                                   │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Backend Processing:                 │</p>
+<p>│ 1. Get current user from token      │</p>
+<p>│ 2. Validate new email (if changed)  │</p>
+<p>│ 3. Check email doesn't exist        │</p>
+<p>│ 4. Update user fields               │</p>
+<p>│ 5. Save to database                 │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ├─── Error ───┐</p>
+<p>     │             ▼</p>
+<p>     │      ┌────────────────┐</p>
+<p>     │      │ 409 Conflict   │</p>
+<p>     │      │ Email exists   │</p>
+<p>     │      └────────┬───────┘</p>
+<p>     │               │</p>
+<p>     │               └──── (Show Error)</p>
+<p>     │</p>
+<p>     ▼ Success</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Response 200 OK:                    │</p>
+<p>│ { Updated User Data }               │</p>
+<p>└────┬────────────────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Update localStorage     │</p>
+<p>│ Show Success Message    │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌─────────────────────────┐</p>
+<p>│ Switch to View Mode     │</p>
+<p>│ Display Updated Data    │</p>
+<p>└────┬────────────────────┘</p>
+<p>     │</p>
+<p>     ▼</p>
+<p>┌──────┐</p>
+<p>│ END  │</p>
+<p>└──────┘</code></pre></p>
+
+<p>---</p>
+
+<h2>5. API Endpoints</h2>
+
+<h3>5.1 Authentication APIs</h3>
+
+<h4>POST /api/auth/signup</h4>
+<pre><code>Purpose: Register a new user
+<p>Access: Public (No authentication)</p>
+<p>Method: POST</p>
+
+<p>Request:</p>
+<p>{</p>
+<p>  "username": "john_doe",</p>
+<p>  "email": "john@example.com",</p>
+<p>  "password": "password123",</p>
+<p>  "firstName": "John",</p>
+<p>  "lastName": "Doe",</p>
+<p>  "phoneNumber": "+1234567890"</p>
+<p>}</p>
+
+<p>Response (201 Created):</p>
+<p>{</p>
+<p>  "token": "eyJhbGciOiJIUzI1NiJ9...",</p>
+<p>  "type": "Bearer",</p>
+<p>  "expiresIn": 86400000,</p>
+<p>  "user": {</p>
+<p>    "id": 1,</p>
+<p>    "username": "john_doe",</p>
+<p>    "email": "john@example.com",</p>
+<p>    "firstName": "John",</p>
+<p>    "lastName": "Doe",</p>
+<p>    "phoneNumber": "+1234567890",</p>
+<p>    "role": "USER",</p>
+<p>    "createdAt": "2024-01-30T10:00:00",</p>
+<p>    "updatedAt": "2024-01-30T10:00:00"</p>
+<p>  }</p>
+<p>}</p>
+
+<p>Errors:</p>
+<ul><li>409 Conflict: Username or email already exists</li>
+<li>400 Bad Request: Invalid input data</code></pre></li>
+</ul>
+<h4>POST /api/auth/login</h4>
+<pre><code>Purpose: Authenticate user and get JWT token
+<p>Access: Public</p>
+<p>Method: POST</p>
+
+<p>Request:</p>
+<p>{</p>
+<p>  "username": "john_doe",  // or email</p>
+<p>  "password": "password123"</p>
+<p>}</p>
+
+<p>Response (200 OK):</p>
+<p>{</p>
+<p>  "token": "eyJhbGciOiJIUzI1NiJ9...",</p>
+<p>  "type": "Bearer",</p>
+<p>  "expiresIn": 86400000,</p>
+<p>  "user": {</p>
+<p>    "id": 1,</p>
+<p>    "username": "john_doe",</p>
+<p>    "email": "john@example.com",</p>
+<p>    "role": "USER",</p>
+<p>    ...</p>
+<p>  }</p>
+<p>}</p>
+
+<p>Errors:</p>
+<ul><li>401 Unauthorized: Invalid credentials</li>
+<li>401 Unauthorized: Account is inactive</code></pre></li>
+</ul>
+<h4>GET /api/auth/validate</h4>
+<pre><code>Purpose: Validate JWT token
+<p>Access: Requires valid JWT token</p>
+<p>Method: GET</p>
+
+<p>Headers:</p>
+<p>Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...</p>
+
+<p>Response (200 OK):</p>
+<p>{</p>
+<p>  "valid": true</p>
+<p>}</p>
+
+<p>Errors:</p>
+<ul><li>401 Unauthorized: Invalid or expired token</code></pre></li>
+</ul>
+<h3>5.2 User Management APIs</h3>
+
+<h4>GET /api/users/getUser</h4>
+<pre><code>Purpose: Get user details (by ID, username, or current user)
+<p>Access: Requires authentication</p>
+<p>Method: GET</p>
+
+<p>Options:</p>
+<p>1. Get current user:</p>
+<p>   GET /api/users/getUser</p>
+
+<p>2. Get by ID:</p>
+<p>   GET /api/users/getUser?id=1</p>
+
+<p>3. Get by username:</p>
+<p>   GET /api/users/getUser?username=john_doe</p>
+
+<p>Headers:</p>
+<p>Authorization: Bearer <token></p>
+
+<p>Response (200 OK):</p>
+<p>{</p>
+<p>  "id": 1,</p>
+<p>  "username": "john_doe",</p>
+<p>  "email": "john@example.com",</p>
+<p>  "firstName": "John",</p>
+<p>  "lastName": "Doe",</p>
+<p>  "phoneNumber": "+1234567890",</p>
+<p>  "role": "USER",</p>
+<p>  "createdAt": "2024-01-30T10:00:00",</p>
+<p>  "updatedAt": "2024-01-30T10:00:00"</p>
+<p>}</p>
+
+<p>Errors:</p>
+<ul><li>401 Unauthorized: No valid token</li>
+<li>404 Not Found: User not found</code></pre></li>
+</ul>
+<h4>GET /api/users/getAllUsers</h4>
+<pre><code>Purpose: Get list of all users
+<p>Access: Requires authentication</p>
+<p>Method: GET</p>
+
+<p>Headers:</p>
+<p>Authorization: Bearer <token></p>
+
+<p>Response (200 OK):</p>
+<p>[</p>
+<p>  {</p>
+<p>    "id": 1,</p>
+<p>    "username": "admin",</p>
+<p>    "email": "admin@usermgmt.com",</p>
+<p>    "role": "ADMIN",</p>
+<p>    ...</p>
+<p>  },</p>
+<p>  {</p>
+<p>    "id": 2,</p>
+<p>    "username": "john_doe",</p>
+<p>    "role": "USER",</p>
+<p>    ...</p>
+<p>  }</p>
+<p>]</p>
+
+<p>Errors:</p>
+<ul><li>401 Unauthorized: No valid token</code></pre></li>
+</ul>
+<h4>PUT /api/users/updateUser</h4>
+<pre><code>Purpose: Update user details
+<p>Access: Requires authentication</p>
+<p>Method: PUT</p>
+
+<p>Options:</p>
+<p>1. Update current user:</p>
+<p>   PUT /api/users/updateUser</p>
+
+<p>2. Update by ID (admin):</p>
+<p>   PUT /api/users/updateUser?id=1</p>
+
+<p>Headers:</p>
+<p>Authorization: Bearer <token></p>
+
+<p>Request Body:</p>
+<p>{</p>
+<p>  "firstName": "Jane",</p>
+<p>  "lastName": "Smith",</p>
+<p>  "email": "jane@example.com",</p>
+<p>  "phoneNumber": "+0987654321"</p>
+<p>}</p>
+
+<p>Response (200 OK):</p>
+<p>{</p>
+<p>  "id": 1,</p>
+<p>  "username": "john_doe",</p>
+<p>  "email": "jane@example.com",</p>
+<p>  "firstName": "Jane",</p>
+<p>  "lastName": "Smith",</p>
+<p>  ...</p>
+<p>}</p>
+
+<p>Errors:</p>
+<ul><li>401 Unauthorized: No valid token</li>
+<li>404 Not Found: User not found</li>
+<li>409 Conflict: Email already exists</code></pre></li>
+</ul>
+<h4>DELETE /api/users/deleteUser</h4>
+<pre><code>Purpose: Delete user (ADMIN ONLY)
+<p>Access: Requires ADMIN role</p>
+<p>Method: DELETE</p>
+
+<p>URL:</p>
+<p>DELETE /api/users/deleteUser?id=5</p>
+
+<p>Headers:</p>
+<p>Authorization: Bearer <admin-token></p>
+
+<p>Response (200 OK):</p>
+<p>{</p>
+<p>  "message": "User account deleted successfully"</p>
+<p>}</p>
+
+<p>Errors:</p>
+<ul><li>401 Unauthorized: No valid token</li>
+<li>403 Forbidden: User is not ADMIN</li>
+<li>404 Not Found: User not found</code></pre></li>
+</ul>
+<p>---</p>
+
+<h2>6. Authentication Flow</h2>
+
+<h3>6.1 JWT Token Generation & Validation</h3>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+<p>│                    JWT TOKEN LIFECYCLE                           │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</p>
+
+<p>STEP 1: TOKEN GENERATION (Login/Signup)</p>
+<p>────────────────────────────────────────</p>
+<p>┌─────────────────┐</p>
+<p>│ User Credentials│</p>
+<p>│ (username/pwd)  │</p>
+<p>└────────┬────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Authenticate User               │</p>
+<p>│ - Verify password (BCrypt)      │</p>
+<p>│ - Load user details & role      │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ JwtTokenProvider.generateToken()│</p>
+<p>│                                 │</p>
+<p>│ Payload:                        │</p>
+<p>│ {                               │</p>
+<p>│   sub: "john_doe",              │</p>
+<p>│   userId: 1,                    │</p>
+<p>│   iat: 1704000000,              │</p>
+<p>│   exp: 1704086400               │</p>
+<p>│ }                               │</p>
+<p>│                                 │</p>
+<p>│ Algorithm: HS256                │</p>
+<p>│ Secret: (from config)           │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ JWT Token (Base64 Encoded)      │</p>
+<p>│                                 │</p>
+<p>│ eyJhbGciOiJIUzI1NiJ9.           │</p>
+<p>│ eyJzdWIiOiJqb2huX2RvZSI...     │</p>
+<p>│ .SflKxwRJSMeKKF2QT4fwpMeJf36   │</p>
+<p>│                                 │</p>
+<p>│ [Header].[Payload].[Signature]  │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Send to Frontend                │</p>
+<p>│ User stores in localStorage     │</p>
+<p>└─────────────────────────────────┘</p>
+
+
+<p>STEP 2: TOKEN USAGE (API Requests)</p>
+<p>────────────────────────────────────</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ API Request                     │</p>
+<p>│ GET /api/users/getAllUsers      │</p>
+<p>│                                 │</p>
+<p>│ Headers:                        │</p>
+<p>│ Authorization: Bearer eyJhbG... │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ JwtAuthenticationFilter         │</p>
+<p>│ (Intercepts every request)      │</p>
+<p>│                                 │</p>
+<p>│ 1. Extract token from header    │</p>
+<p>│    (Remove "Bearer " prefix)    │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ JwtTokenProvider.validateToken()│</p>
+<p>│                                 │</p>
+<p>│ Checks:                         │</p>
+<p>│ - Signature valid?              │</p>
+<p>│ - Token expired?                │</p>
+<p>│ - Format correct?               │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ├─── Invalid ───┐</p>
+<p>         │               ▼</p>
+<p>         │        ┌──────────────┐</p>
+<p>         │        │ Log error    │</p>
+<p>         │        │ Continue     │</p>
+<p>         │        │ (no auth)    │</p>
+<p>         │        └──────────────┘</p>
+<p>         │</p>
+<p>         ▼ Valid</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Extract Username from Token     │</p>
+<p>│ JwtTokenProvider.               │</p>
+<p>│   getUsernameFromToken()        │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Load UserDetails                │</p>
+<p>│ UserDetailsService.             │</p>
+<p>│   loadUserByUsername()          │</p>
+<p>│                                 │</p>
+<p>│ Returns:                        │</p>
+<p>│ - Username                      │</p>
+<p>│ - Encrypted password            │</p>
+<p>│ - Authorities: [ROLE_USER] or   │</p>
+<p>│                [ROLE_ADMIN]     │</p>
+<p>│ - Account status                │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Create Authentication Object    │</p>
+<p>│ UsernamePasswordAuthentication  │</p>
+<p>│ Token                           │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Set in SecurityContext          │</p>
+<p>│ SecurityContextHolder           │</p>
+<p>│   .getContext()                 │</p>
+<p>│   .setAuthentication()          │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Continue Filter Chain           │</p>
+<p>│ Request proceeds to controller  │</p>
+<p>└─────────────────────────────────┘</p>
+
+
+<p>STEP 3: AUTHORIZATION CHECK</p>
+<p>────────────────────────────</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ @PreAuthorize("hasRole('ADMIN')")│</p>
+<p>│ Annotation on Controller Method │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Check Current Authentication    │</p>
+<p>│ Does user have ROLE_ADMIN?      │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ├─── No ───┐</p>
+<p>         │          ▼</p>
+<p>         │   ┌────────────────┐</p>
+<p>         │   │ 403 Forbidden  │</p>
+<p>         │   │ Access Denied  │</p>
+<p>         │   └────────────────┘</p>
+<p>         │</p>
+<p>         ▼ Yes</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ Execute Controller Method       │</p>
+<p>│ (e.g., deleteUser)              │</p>
+<p>└─────────────────────────────────┘</code></pre></p>
+
+<p>---</p>
+
+<h2>7. Database Schema</h2>
+
+<h3>7.1 Users Table</h3>
+
+<pre><code>CREATE TABLE users (
+<p>    id              BIGINT AUTO_INCREMENT PRIMARY KEY,</p>
+<p>    username        VARCHAR(50) NOT NULL UNIQUE,</p>
+<p>    email           VARCHAR(100) NOT NULL UNIQUE,</p>
+<p>    password        VARCHAR(255) NOT NULL,</p>
+<p>    first_name      VARCHAR(50),</p>
+<p>    last_name       VARCHAR(50),</p>
+<p>    phone_number    VARCHAR(20),</p>
+<p>    role            VARCHAR(20) NOT NULL DEFAULT 'USER',</p>
+<p>    is_active       BOOLEAN NOT NULL DEFAULT TRUE,</p>
+<p>    created_at      TIMESTAMP NOT NULL,</p>
+<p>    updated_at      TIMESTAMP NOT NULL,</p>
+
+<p>    CONSTRAINT chk_role CHECK (role IN ('USER', 'ADMIN'))</p>
+<p>);</p>
+
+<p>-- Indexes</p>
+<p>CREATE INDEX idx_username ON users(username);</p>
+<p>CREATE INDEX idx_email ON users(email);</p>
+<p>CREATE INDEX idx_role ON users(role);</code></pre></p>
+
+<h3>7.2 Entity Relationships</h3>
+
+<pre><code>┌──────────────────────────────────────┐
+<p>│            users                     │</p>
+<p>├──────────────────────────────────────┤</p>
+<p>│ PK id (BIGINT)                       │</p>
+<p>│ UK username (VARCHAR)                │</p>
+<p>│ UK email (VARCHAR)                   │</p>
+<p>│    password (VARCHAR) - Encrypted    │</p>
+<p>│    first_name (VARCHAR)              │</p>
+<p>│    last_name (VARCHAR)               │</p>
+<p>│    phone_number (VARCHAR)            │</p>
+<p>│    role (ENUM: USER, ADMIN)          │</p>
+<p>│    is_active (BOOLEAN)               │</p>
+<p>│    created_at (TIMESTAMP)            │</p>
+<p>│    updated_at (TIMESTAMP)            │</p>
+<p>└──────────────────────────────────────┘</p>
+
+<p>Sample Data:</p>
+<p>┌────┬──────────┬────────────────────┬──────────┬────────┐</p>
+<p>│ id │ username │ email              │ role     │ active │</p>
+<p>├────┼──────────┼────────────────────┼──────────┼────────┤</p>
+<p>│ 1  │ admin    │ admin@usermgmt.com │ ADMIN    │ true   │</p>
+<p>│ 2  │ john_doe │ john@example.com   │ USER     │ true   │</p>
+<p>│ 3  │ jane_doe │ jane@example.com   │ USER     │ true   │</p>
+<p>└────┴──────────┴────────────────────┴──────────┴────────┘</code></pre></p>
+
+<p>---</p>
+
+<h2>8. Security Architecture</h2>
+
+<h3>8.1 Security Layers</h3>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+<p>│                     SECURITY LAYERS                              │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</p>
+
+<p>Layer 1: CORS Protection</p>
+<p>────────────────────────</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ CorsConfiguration                   │</p>
+<p>│ - Allowed Origins:                  │</p>
+<p>│   • http://localhost:3000 (React)   │</p>
+<p>│   • http://localhost:5173 (Vite)    │</p>
+<p>│ - Allowed Methods:                  │</p>
+<p>│   • GET, POST, PUT, DELETE, OPTIONS │</p>
+<p>│ - Allowed Headers: *                │</p>
+<p>│ - Allow Credentials: true           │</p>
+<p>└─────────────────────────────────────┘</p>
+
+<p>Layer 2: CSRF Protection</p>
+<p>─────────────────────────</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ CSRF Disabled                       │</p>
+<p>│ (Using JWT, stateless)              │</p>
+<p>└─────────────────────────────────────┘</p>
+
+<p>Layer 3: Authentication Filter</p>
+<p>───────────────────────────────</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ JwtAuthenticationFilter             │</p>
+<p>│ (Runs before every request)         │</p>
+<p>│                                     │</p>
+<p>│ 1. Extract JWT from Authorization   │</p>
+<p>│ 2. Validate token signature         │</p>
+<p>│ 3. Check expiration                 │</p>
+<p>│ 4. Load user details                │</p>
+<p>│ 5. Set SecurityContext              │</p>
+<p>└─────────────────────────────────────┘</p>
+
+<p>Layer 4: URL Security</p>
+<p>──────────────────────</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ HttpSecurity Configuration          │</p>
+<p>│                                     │</p>
+<p>│ Public Endpoints (permitAll):       │</p>
+<p>│ • /api/auth/<em></em>                      │</p>
+<p>│ • /swagger-ui/<em></em>                    │</p>
+<p>│ • /v3/api-docs/<em></em>                   │</p>
+<p>│ • /h2-console/<em></em>                    │</p>
+<p>│                                     │</p>
+<p>│ Protected Endpoints (authenticated):│</p>
+<p>│ • /api/users/<em></em>                     │</p>
+<p>└─────────────────────────────────────┘</p>
+
+<p>Layer 5: Method Security</p>
+<p>─────────────────────────</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ @PreAuthorize Annotations           │</p>
+<p>│                                     │</p>
+<p>│ Delete User:                        │</p>
+<p>│ @PreAuthorize("hasRole('ADMIN')")   │</p>
+<p>│                                     │</p>
+<p>│ Checks user's granted authorities   │</p>
+<p>│ before method execution             │</p>
+<p>└─────────────────────────────────────┘</p>
+
+<p>Layer 6: Password Encryption</p>
+<p>─────────────────────────────</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ BCryptPasswordEncoder               │</p>
+<p>│ - Strength: 12 rounds               │</p>
+<p>│ - Salt: Auto-generated              │</p>
+<p>│ - One-way hashing                   │</p>
+<p>│                                     │</p>
+<p>│ Example:                            │</p>
+<p>│ "password123" →                     │</p>
+<p>│ "$2a$12$KIFxS0..."                  │</p>
+<p>└─────────────────────────────────────┘</p>
+
+<p>Layer 7: Input Validation</p>
+<p>──────────────────────────</p>
+<p>┌─────────────────────────────────────┐</p>
+<p>│ Jakarta Validation (@Valid)         │</p>
+<p>│                                     │</p>
+<p>│ Example constraints:                │</p>
+<p>│ • @NotBlank on username             │</p>
+<p>│ • @Email on email                   │</p>
+<p>│ • @Size(min=6) on password          │</p>
+<p>│                                     │</p>
+<p>│ Automatic validation before         │</p>
+<p>│ controller method execution         │</p>
+<p>└─────────────────────────────────────┘</code></pre></p>
+
+<h3>8.2 Role-Based Access Matrix</h3>
+
+<pre><code>┌────────────────────┬──────────┬──────────┐
+<p>│      Endpoint      │   USER   │  ADMIN   │</p>
+<p>├────────────────────┼──────────┼──────────┤</p>
+<p>│ POST /signup       │    ✅    │    ✅    │</p>
+<p>│ POST /login        │    ✅    │    ✅    │</p>
+<p>│ GET /validate      │    ✅    │    ✅    │</p>
+<p>├────────────────────┼──────────┼──────────┤</p>
+<p>│ GET /getUser       │    ✅    │    ✅    │</p>
+<p>│ GET /getAllUsers   │    ✅    │    ✅    │</p>
+<p>│ PUT /updateUser    │    ✅*   │    ✅    │</p>
+<p>│ DELETE /deleteUser │    ❌    │    ✅    │</p>
+<p>└────────────────────┴──────────┴──────────┘</p>
+
+<p>* USER can only update their own profile</p>
+<p>  ADMIN can update any user</code></pre></p>
+
+<p>---</p>
+
+<h2>9. Error Handling</h2>
+
+<h3>Global Exception Handler</h3>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+<p>│                    EXCEPTION HANDLING FLOW                       │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</p>
+
+<p>Any Exception Thrown</p>
+<p>         │</p>
+<p>         ▼</p>
+<p>┌─────────────────────────────────┐</p>
+<p>│ @ControllerAdvice               │</p>
+<p>│ GlobalExceptionHandler          │</p>
+<p>└────────┬────────────────────────┘</p>
+<p>         │</p>
+<p>         ├─── UserNotFoundException</p>
+<p>         │           ▼</p>
+<p>         │    ┌──────────────────┐</p>
+<p>         │    │ 404 Not Found    │</p>
+<p>         │    │ {                │</p>
+<p>         │    │   timestamp,     │</p>
+<p>         │    │   status: 404,   │</p>
+<p>         │    │   error,         │</p>
+<p>         │    │   message        │</p>
+<p>         │    │ }                │</p>
+<p>         │    └──────────────────┘</p>
+<p>         │</p>
+<p>         ├─── UserAlreadyExistsException</p>
+<p>         │           ▼</p>
+<p>         │    ┌──────────────────┐</p>
+<p>         │    │ 409 Conflict     │</p>
+<p>         │    └──────────────────┘</p>
+<p>         │</p>
+<p>         ├─── InvalidCredentialsException</p>
+<p>         │           ▼</p>
+<p>         │    ┌──────────────────┐</p>
+<p>         │    │ 401 Unauthorized │</p>
+<p>         │    └──────────────────┘</p>
+<p>         │</p>
+<p>         ├─── MethodArgumentNotValidException</p>
+<p>         │           ▼</p>
+<p>         │    ┌──────────────────┐</p>
+<p>         │    │ 400 Bad Request  │</p>
+<p>         │    │ {                │</p>
+<p>         │    │   errors: {      │</p>
+<p>         │    │     field: msg   │</p>
+<p>         │    │   }              │</p>
+<p>         │    │ }                │</p>
+<p>         │    └──────────────────┘</p>
+<p>         │</p>
+<p>         └─── Any Other Exception</p>
+<p>                     ▼</p>
+<p>              ┌──────────────────┐</p>
+<p>              │ 500 Internal     │</p>
+<p>              │ Server Error     │</p>
+<p>              └──────────────────┘</code></pre></p>
+
+<p>---</p>
+
+<h2>10. Deployment Architecture</h2>
+
+<h3>Development Environment</h3>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+<p>│                   DEVELOPMENT SETUP                              │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</p>
+
+<p>Frontend (React)              Backend (Spring Boot)</p>
+<p>localhost:3000                localhost:8080</p>
+<p>     │                              │</p>
+<p>     │ HTTP Requests                │</p>
+<p>     │──────────────────────────────▶│</p>
+<p>     │                              │</p>
+<p>     │         Responses            │</p>
+<p>     │◀──────────────────────────────│</p>
+<p>     │                              │</p>
+<p>     │                              ▼</p>
+<p>     │                        ┌───────────┐</p>
+<p>     │                        │ H2 Memory │</p>
+<p>     │                        │ Database  │</p>
+<p>     │                        └───────────┘</p>
+<p>     │</p>
+<p>     │ Additional Tools:</p>
+<p>     │</p>
+<p>     ├──▶ Swagger UI (localhost:8080/swagger-ui.html)</p>
+<p>     │</p>
+<p>     └──▶ H2 Console (localhost:8080/h2-console)</code></pre></p>
+
+<h3>Production Architecture (Suggested)</h3>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+<p>│                   PRODUCTION ARCHITECTURE                        │</p>
+<p>└─────────────────────────────────────────────────────────────────┘</p>
+
+<p>                    [Internet]</p>
+<p>                        │</p>
+<p>                        ▼</p>
+<p>              ┌──────────────────┐</p>
+<p>              │  Load Balancer   │</p>
+<p>              │   (nginx/AWS)    │</p>
+<p>              └────────┬─────────┘</p>
+<p>                       │</p>
+<p>          ┌────────────┴────────────┐</p>
+<p>          │                         │</p>
+<p>          ▼                         ▼</p>
+<p>┌──────────────────┐      ┌──────────────────┐</p>
+<p>│  Frontend        │      │  Backend         │</p>
+<p>│  (Static Host)   │      │  (App Server)    │</p>
+<p>│  - S3/Netlify    │      │  - EC2/Heroku    │</p>
+<p>│  - CloudFront    │      │  - Docker        │</p>
+<p>└──────────────────┘      └────────┬─────────┘</p>
+<p>                                   │</p>
+<p>                                   ▼</p>
+<p>                          ┌──────────────────┐</p>
+<p>                          │  Database        │</p>
+<p>                          │  - PostgreSQL    │</p>
+<p>                          │  - MySQL         │</p>
+<p>                          │  - RDS           │</p>
+<p>                          └──────────────────┘</code></pre></p>
+
+<p>---</p>
+
+<h2>11. Logging Architecture</h2>
+
+<h3>Log Levels</h3>
+
+<pre><code>┌────────────┬──────────────────────────────────────┐
+<p>│ Log Level  │ Usage                                │</p>
+<p>├────────────┼──────────────────────────────────────┤</p>
+<p>│ DEBUG      │ Spring Security details              │</p>
+<p>│            │ Hibernate SQL queries                │</p>
+<p>├────────────┼──────────────────────────────────────┤</p>
+<p>│ INFO       │ API operations (START/END)           │</p>
+<p>│            │ User actions                         │</p>
+<p>│            │ JWT token generation                 │</p>
+<p>├────────────┼──────────────────────────────────────┤</p>
+<p>│ WARN       │ Authentication failures              │</p>
+<p>│            │ Token validation issues              │</p>
+<p>├────────────┼──────────────────────────────────────┤</p>
+<p>│ ERROR      │ Exception stack traces               │</p>
+<p>│            │ Database errors                      │</p>
+<p>│            │ Security violations                  │</p>
+<p>└────────────┴──────────────────────────────────────┘</p>
+
+<p>Example Log Output:</p>
+<p>───────────────────</p>
+<p>INFO  - === POST /api/auth/login - START ===</p>
+<p>INFO  - Login attempt for username/email: john_doe</p>
+<p>INFO  - SERVICE: User found - ID: 2, Active: true</p>
+<p>INFO  - SERVICE: Login successful - JWT generated</p>
+<p>INFO  - Login successful for user: john_doe</p>
+<p>INFO  - === POST /api/auth/login - END ===</code></pre></p>
+
+<p>---</p>
+
+<h2>12. Performance Considerations</h2>
+
+<h3>Caching Strategy</h3>
+<ul><li>JWT tokens valid for 24 hours</li>
+<li>Frontend caches user data in localStorage</li>
+<li>No server-side sessions (stateless)</li>
+</ul>
+<h3>Database Optimization</h3>
+<ul><li>Indexes on username, email, role</li>
+<li>Lazy loading for related entities</li>
+<li>Connection pooling (HikariCP)</li>
+</ul>
+<h3>Security vs Performance</h3>
+<ul><li>BCrypt rounds: 12 (balance security/speed)</li>
+<li>JWT signature: HS256 (fast, symmetric)</li>
+<li>Token size: ~300-500 bytes</li>
+</ul>
+<p>---</p>
+
+<h2>🎯 End of Architecture Document</h2>
+
+<strong>Document Version:</strong> 1.0
+<strong>Last Updated:</strong> 2024-01-30
+<strong>Author:</strong> System Generated
+<strong>Contact:</strong> support@usermgmt.com
+
+<p>---</p>
+
+</body>
+</html>

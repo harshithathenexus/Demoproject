@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management System - Architecture Guide</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: white;
+            padding: 20px;
+            max-width: 210mm;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #1a1a1a;
+            font-size: 28px;
+            margin: 20px 0 15px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            page-break-before: always;
+        }
+
+        h1:first-of-type {
+            page-break-before: avoid;
+        }
+
+        h2 {
+            color: #2c3e50;
+            font-size: 20px;
+            margin: 25px 0 12px 0;
+            padding: 10px 15px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 6px;
+            page-break-after: avoid;
+        }
+
+        h3 {
+            color: #34495e;
+            font-size: 16px;
+            margin: 15px 0 8px 0;
+            padding: 8px 12px;
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            border-radius: 4px;
+        }
+
+        p {
+            margin: 8px 0;
+            text-align: justify;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 12px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            page-break-inside: avoid;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #e83e8c;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        table.api-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+            page-break-inside: avoid;
+        }
+
+        table.api-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table.api-table td {
+            padding: 8px 10px;
+            border: 1px solid #dee2e6;
+        }
+
+        table.api-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        table.api-table tr:hover {
+            background: #e3f2fd;
+        }
+
+        hr {
+            border: none;
+            border-top: 2px solid #e0e0e0;
+            margin: 20px 0;
+        }
+
+        .http-get { color: #28a745; font-weight: bold; }
+        .http-post { color: #007bff; font-weight: bold; }
+        .http-put { color: #ffc107; font-weight: bold; }
+        .http-delete { color: #dc3545; font-weight: bold; }
+
+        /* Color legend styles */
+        span[style*="color: #28a745"] {
+            background: #d4edda;
+            padding: 2px 6px;
+            border-radius: 50%;
+            margin: 0 3px;
+        }
+        span[style*="color: #007bff"] {
+            background: #cce5ff;
+            padding: 2px 6px;
+            border-radius: 50%;
+            margin: 0 3px;
+        }
+        span[style*="color: #ffc107"] {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 50%;
+            margin: 0 3px;
+        }
+        span[style*="color: #dc3545"] {
+            background: #f8d7da;
+            padding: 2px 6px;
+            border-radius: 50%;
+            margin: 0 3px;
+        }
+        span[style*="color: #6f42c1"] {
+            background: #e2d9f3;
+            padding: 2px 6px;
+            border-radius: 50%;
+            margin: 0 3px;
+        }
+        span[style*="color: #fd7e14"] {
+            background: #ffe5d0;
+            padding: 2px 6px;
+            border-radius: 50%;
+            margin: 0 3px;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            h1, h2, h3 {
+                page-break-after: avoid;
+            }
+
+            pre, table {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+<h1>🏗️ User Management System - Architecture Guide</h1>
+
+<hr>
+
+<h2>📐 <strong>SYSTEM ARCHITECTURE</strong> (1-Page Overview)</h2>
+
+<pre><code>┌─────────────────────────────────────────────────────────────────────┐
+│                        🌐 CLIENT LAYER                              │
+│  ┌──────────────────────────────────────────────────────────────┐  │
+│  │  React 18 App (Port 3000)                                    │  │
+│  │  • Components: Login, Signup, UserList, UserProfile          │  │
+│  │  • State: localStorage (JWT token, user data)                │  │
+│  │  • HTTP Client: Axios with JWT interceptor                   │  │
+│  └──────────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────────┘
+<p>↕️ HTTPS/REST</p>
+┌─────────────────────────────────────────────────────────────────────┐
+│                    ⚙️  APPLICATION LAYER (Spring Boot)              │
+│  ┌────────────────────────────────────────────────────────────┐    │
+│  │  🔐 Security Layer                                         │    │
+│  │  • JWT Filter → Validates token → Sets SecurityContext    │    │
+│  │  • CORS Config → Allows React origins                     │    │
+│  └────────────────────────────────────────────────────────────┘    │
+│  ┌────────────────────────────────────────────────────────────┐    │
+│  │  🎯 Controllers (Port 8080)                                │    │
+│  │  • AuthController: /api/auth/signup, /login, /validate     │    │
+│  │  • UserController: /api/users/* (CRUD operations)          │    │
+│  └────────────────────────────────────────────────────────────┘    │
+│  ┌────────────────────────────────────────────────────────────┐    │
+│  │  💼 Services                                               │    │
+│  │  • AuthService: JWT generation, password validation       │    │
+│  │  • UserService: Business logic, role checks               │    │
+│  └────────────────────────────────────────────────────────────┘    │
+│  ┌────────────────────────────────────────────────────────────┐    │
+│  │  📦 Repositories (JPA)                                     │    │
+│  │  • UserRepository: Database operations                     │    │
+│  └────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────┘
+<p>↕️ JDBC</p>
+┌─────────────────────────────────────────────────────────────────────┐
+│                      💾 DATA LAYER                                  │
+│  ┌────────────────────────────────────────────────────────────┐    │
+│  │  H2 Database (In-Memory)                                   │    │
+│  │  • Table: users (id, username, email, password, role...)   │    │
+│  │  • Roles: ADMIN, USER                                      │    │
+│  │  • Default Admin: admin/admin123                           │    │
+│  └────────────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────────────┘
+
+<p>🔑 KEY TECHNOLOGIES:</p>
+<p>Backend: Spring Boot 3.2.1 | Spring Security | JWT (JJWT 0.12.3) | JPA/Hibernate | H2</p>
+<p>Frontend: React 18 | Axios | CSS3 (Responsive)</p>
+<p>Security: BCrypt (12 rounds) | Role-Based Access Control | Stateless JWT</code></pre></p>
+
+<hr>
+
+<h2>🎨 <strong>FLOW DIAGRAMS WITH COLOR CODES</strong></h2>
+
+<h3><strong>Legend:</strong></h3>
+<p>- <span style="color: #28a745; font-weight: bold;">●</span> <strong>GREEN</strong> = Success path</p>
+<p>- <span style="color: #007bff; font-weight: bold;">●</span> <strong>BLUE</strong> = User input/action</p>
+<p>- <span style="color: #ffc107; font-weight: bold;">●</span> <strong>YELLOW</strong> = Validation/Check</p>
+<p>- <span style="color: #dc3545; font-weight: bold;">●</span> <strong>RED</strong> = Error/Failure path</p>
+<p>- <span style="color: #6f42c1; font-weight: bold;">●</span> <strong>PURPLE</strong> = Database operation</p>
+<p>- <span style="color: #fd7e14; font-weight: bold;">●</span> <strong>ORANGE</strong> = Authentication/Security</p>
+
+<hr>
+
+<h2>🔐 <strong>Flow 1: User Signup</strong></h2>
+
+<pre><code><span style="color: #007bff; font-weight: bold;">●</span> START → User fills signup form (username, email, password, firstName, lastName, phone)
+<p>↓</p>
+<span style="color: #007bff; font-weight: bold;">●</span> User clicks "Sign Up"
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Frontend validates: password confirmation matches
+<p>↓           ↓ NO</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Show error "Passwords don't match"</p>
+<p>↓ YES</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> <span class="http-post">POST</span> /api/auth/signup → Backend receives request
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Validate: username & email unique?
+<p>↓           ↓ NO</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 400 "Username/Email already exists"</p>
+<p>↓ YES</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> Hash password (BCrypt 12 rounds)
+<p>↓</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> Create User entity: role=USER, isActive=true
+<p>↓</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> Save to database
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Return 201 Created: "User registered successfully"
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> END → Redirect to login page</code></pre>
+
+<hr>
+
+<h2>🔑 <strong>Flow 2: User Login & JWT Generation</strong></h2>
+
+<pre><code><span style="color: #007bff; font-weight: bold;">●</span> START → User enters username/email + password
+<p>↓</p>
+<span style="color: #007bff; font-weight: bold;">●</span> User clicks "Login"
+<p>↓</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> <span class="http-post">POST</span> /api/auth/login → Backend receives credentials
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Find user by username/email
+<p>↓           ↓ NOT FOUND</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 401 "Invalid credentials"</p>
+<p>↓ FOUND</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Compare passwords using BCrypt
+<p>↓           ↓ MISMATCH</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 401 "Invalid credentials"</p>
+<p>↓ MATCH</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Check user.isActive == true?
+<p>↓           ↓ NO</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 403 "User account is inactive"</p>
+<p>↓ YES</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> Generate JWT token:
+├─ Subject: username
+├─ Claim: userId
+├─ Claim: role (USER/ADMIN)
+└─ Expiration: 24 hours
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Return 200 OK:
+<p>{</p>
+<p>"token": "eyJhbGciOi...",</p>
+<p>"user": {</p>
+<p>"id": 1,</p>
+<p>"username": "john",</p>
+<p>"role": "USER",</p>
+<p>...</p>
+<p>}</p>
+<p>}</p>
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Frontend stores token in localStorage
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> END → Redirect to user list page</code></pre>
+
+<hr>
+
+<h2>👥 <strong>Flow 3: View All Users (Protected Endpoint)</strong></h2>
+
+<pre><code><span style="color: #007bff; font-weight: bold;">●</span> START → User clicks "Users" navigation
+<p>↓</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> <span class="http-get">GET</span> /api/users/getAllUsers
+├─ Header: Authorization: Bearer <token>
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> JWT Filter intercepts request
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Extract token from header
+<p>↓           ↓ NO TOKEN</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 401 Unauthorized</p>
+<p>↓ TOKEN PRESENT</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Validate token signature & expiration
+<p>↓           ↓ INVALID/EXPIRED</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 401 Unauthorized</p>
+<p>↓ VALID</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> Extract username & role from token
+<p>↓</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> Set SecurityContext with authorities: ROLE_USER or ROLE_ADMIN
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Check user authentication
+<p>↓           ↓ NOT AUTHENTICATED</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 403 Forbidden</p>
+<p>↓ AUTHENTICATED</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> UserService.getAllUsers() → Database query
+<p>↓</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> Fetch all users from database
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Convert entities to UserResponse DTOs (includes role field)
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Return 200 OK: List<UserResponse>
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Frontend displays users in table
+├─ If role=ADMIN: Show delete buttons ✅
+└─ If role=USER: Hide delete buttons ❌
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> END</code></pre>
+
+<hr>
+
+<h2>🗑️ <strong>Flow 4: Delete User (Admin Only)</strong></h2>
+
+<pre><code><span style="color: #007bff; font-weight: bold;">●</span> START → Admin clicks delete button for user ID=5
+<p>↓</p>
+<span style="color: #007bff; font-weight: bold;">●</span> Confirm dialog: "Are you sure?"
+<p>↓           ↓ NO</p>
+<p>↓        <span style="color: #28a745; font-weight: bold;">●</span> Cancel operation</p>
+<p>↓ YES</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> <span class="http-delete">DELETE</span> /api/users/deleteUser?id=5
+├─ Header: Authorization: Bearer <admin-token>
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> JWT Filter validates token → VALID
+<p>↓</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> SecurityContext set with ROLE_ADMIN
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> @PreAuthorize("hasRole('ADMIN')") checks role
+<p>↓           ↓ NOT ADMIN</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 403 "Access Denied - Admin only"</p>
+<p>↓ IS ADMIN ✅</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Validate userId parameter present
+<p>↓           ↓ MISSING</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 400 "User ID required"</p>
+<p>↓ PRESENT</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> UserService.deleteUser(5) → Find user
+<p>↓           ↓ NOT FOUND</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 404 "User not found"</p>
+<p>↓ FOUND</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> Delete user from database
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Return 200 OK: "User deleted successfully"
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Frontend refreshes user list
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> END</code></pre>
+
+<hr>
+
+<h2>✏️ <strong>Flow 5: Update Profile</strong></h2>
+
+<pre><code><span style="color: #007bff; font-weight: bold;">●</span> START → User edits profile (firstName, lastName, email, phone)
+<p>↓</p>
+<span style="color: #007bff; font-weight: bold;">●</span> User clicks "Save Changes"
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Frontend validates: email format, phone format
+<p>↓           ↓ INVALID</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Show validation errors</p>
+<p>↓ VALID</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> <span class="http-put">PUT</span> /api/users/updateUser
+├─ Header: Authorization: Bearer <token>
+├─ Body: { id: 3, firstName: "John", lastName: "Doe", ... }
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> JWT Filter validates token → VALID
+<p>↓</p>
+<span style="color: #fd7e14; font-weight: bold;">●</span> Extract authenticated username from SecurityContext
+<p>↓</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Check: Is user updating their own profile OR is ADMIN?
+<p>↓           ↓ NO (trying to update another user as non-admin)</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 403 "Cannot update other user's profile"</p>
+<p>↓ YES ✅</p>
+<span style="color: #ffc107; font-weight: bold;">●</span> Check if email changed: Is new email unique?
+<p>↓           ↓ DUPLICATE</p>
+<p>↓        <span style="color: #dc3545; font-weight: bold;">●</span> Return 400 "Email already in use"</p>
+<p>↓ UNIQUE</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> Update user entity in database
+<p>↓</p>
+<span style="color: #6f42c1; font-weight: bold;">●</span> Save changes
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Return 200 OK: Updated UserResponse
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> Frontend updates displayed user info
+<p>↓</p>
+<span style="color: #28a745; font-weight: bold;">●</span> END → Show success message</code></pre>
+
+<hr>
+
+<h2>🔒 <strong>JWT TOKEN LIFECYCLE</strong></h2>
+
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  <span style="color: #fd7e14; font-weight: bold;">●</span> TOKEN GENERATION (at Login)                             │
+│  ┌───────────────────────────────────────────────────────┐  │
+│  │  Header:                                              │  │
+│  │  { "alg": "HS512", "typ": "JWT" }                     │  │
+│  │                                                        │  │
+│  │  Payload:                                             │  │
+│  │  {                                                     │  │
+│  │    "sub": "john",          ← username                 │  │
+│  │    "userId": 1,            ← user ID                  │  │
+│  │    "role": "ADMIN",        ← user role                │  │
+│  │    "iat": 1706623200,      ← issued at                │  │
+│  │    "exp": 1706709600       ← expires (24h later)      │  │
+│  │  }                                                     │  │
+│  │                                                        │  │
+│  │  Signature:                                           │  │
+│  │  HMACSHA512(base64(header) + "." + base64(payload),   │  │
+│  │              secret_key)                              │  │
+│  └───────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────┘
+<p>↓</p>
+┌─────────────────────────────────────────────────────────────┐
+│  <span style="color: #28a745; font-weight: bold;">●</span> TOKEN STORAGE (Frontend)                                │
+│  localStorage.setItem('token', 'eyJhbGci...')               │
+│  localStorage.setItem('user', JSON.stringify(userObj))      │
+└─────────────────────────────────────────────────────────────┘
+<p>↓</p>
+┌─────────────────────────────────────────────────────────────┐
+│  <span style="color: #fd7e14; font-weight: bold;">●</span> TOKEN USAGE (Every API Call)                            │
+│  Request Header:                                            │
+│  Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWI...     │
+└─────────────────────────────────────────────────────────────┘
+<p>↓</p>
+┌─────────────────────────────────────────────────────────────┐
+│  <span style="color: #ffc107; font-weight: bold;">●</span> TOKEN VALIDATION (Backend Filter)                       │
+│  1. Extract token from "Bearer " prefix                     │
+│  2. Verify signature using secret key                       │
+│  3. Check expiration time                                   │
+│  4. Extract claims (username, role)                         │
+│  5. Load user details from database                         │
+│  6. Set Spring SecurityContext                              │
+└─────────────────────────────────────────────────────────────┘
+<p>↓</p>
+┌─────────────────────────────────────────────────────────────┐
+│  <span style="color: #dc3545; font-weight: bold;">●</span> TOKEN EXPIRATION/INVALIDATION                           │
+│  • After 24 hours → Token expires → 401 Unauthorized        │
+│  • User logs out → Frontend clears localStorage             │
+│  • Next request without token → Redirected to login         │
+└─────────────────────────────────────────────────────────────┘</code></pre>
+
+<hr>
+
+<h2>🗄️ <strong>DATABASE SCHEMA</strong></h2>
+
+<pre><code>CREATE TABLE users (
+<p>-- Primary Key</p>
+<p>id              BIGINT AUTO_INCREMENT PRIMARY KEY,</p>
+
+<p>-- Authentication</p>
+<p>username        VARCHAR(50)  UNIQUE NOT NULL,</p>
+<p>email           VARCHAR(100) UNIQUE NOT NULL,</p>
+<p>password        VARCHAR(255) NOT NULL,  -- BCrypt hash</p>
+
+<p>-- Profile</p>
+<p>first_name      VARCHAR(50),</p>
+<p>last_name       VARCHAR(50),</p>
+<p>phone_number    VARCHAR(15),</p>
+
+<p>-- Authorization</p>
+<p>role            VARCHAR(20) DEFAULT 'USER' NOT NULL,  -- 'USER' or 'ADMIN'</p>
+<p>is_active       BOOLEAN DEFAULT TRUE,</p>
+
+<p>-- Audit</p>
+<p>created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,</p>
+<p>updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP</p>
+<p>);</p>
+
+<p>-- Default Admin User (Auto-created on startup)</p>
+<p>INSERT INTO users VALUES (</p>
+<p>1, 'admin', 'admin@usermgmt.com',</p>
+<p>'$2a$12$hashedPasswordHere',  -- BCrypt hash of 'admin123'</p>
+<p>'System', 'Administrator', '0000000000',</p>
+<p>'ADMIN', TRUE, NOW(), NOW()</p>
+<p>);</code></pre></p>
+
+<hr>
+
+<h2>🛡️ <strong>SECURITY LAYERS</strong></h2>
+
+<pre><code>Layer 1: <span style="color: #fd7e14; font-weight: bold;">●</span> CORS Protection
+└─ Only allows: localhost:3000, localhost:5173
+
+<p>Layer 2: <span style="color: #fd7e14; font-weight: bold;">●</span> JWT Authentication</p>
+└─ All endpoints (except signup/login) require valid JWT
+
+<p>Layer 3: <span style="color: #fd7e14; font-weight: bold;">●</span> Token Validation</p>
+├─ Signature check
+├─ Expiration check (24 hours)
+└─ Username extraction
+
+<p>Layer 4: <span style="color: #ffc107; font-weight: bold;">●</span> Spring Security Context</p>
+└─ Sets authenticated user with authorities
+
+<p>Layer 5: <span style="color: #ffc107; font-weight: bold;">●</span> Method-Level Authorization</p>
+└─ @PreAuthorize("hasRole('ADMIN')") on delete endpoint
+
+<p>Layer 6: <span style="color: #6f42c1; font-weight: bold;">●</span> Password Encryption</p>
+└─ BCrypt with 12 rounds (one-way hash)
+
+<p>Layer 7: <span style="color: #28a745; font-weight: bold;">●</span> Input Validation</p>
+└─ @Valid annotations, unique constraints</code></pre>
+
+<hr>
+
+<h2>📡 <strong>API REFERENCE</strong> (Quick Guide)</h2>
+
+<table class="api-table">
+<thead><tr><th>Endpoint</th><th>Method</th><th>Auth</th><th>Role</th><th>Description</th></tr></thead>
+<tbody>
+<tr><td><code>/api/auth/signup</code></td><td>POST</td><td>❌ No</td><td>-</td><td>Register new user (role=USER)</td></tr>
+<tr><td><code>/api/auth/login</code></td><td>POST</td><td>❌ No</td><td>-</td><td>Login & get JWT token</td></tr>
+<tr><td><code>/api/auth/validate</code></td><td>GET</td><td>✅ Yes</td><td>-</td><td>Validate current token</td></tr>
+<tr><td><code>/api/users/getAllUsers</code></td><td>GET</td><td>✅ Yes</td><td>-</td><td>Get all users</td></tr>
+<tr><td><code>/api/users/getUser</code></td><td>GET</td><td>✅ Yes</td><td>-</td><td>Get user by id or username</td></tr>
+<tr><td><code>/api/users/updateUser</code></td><td>PUT</td><td>✅ Yes</td><td>-</td><td>Update user (own profile)</td></tr>
+<tr><td><code>/api/users/deleteUser</code></td><td>DELETE</td><td>✅ Yes</td><td><span style="color: #dc3545; font-weight: bold;">●</span> ADMIN</td><td>Delete any user</td></tr>
+<tr><td><code>/h2-console</code></td><td>-</td><td>❌ No</td><td>-</td><td>Database console (dev only)</td></tr>
+<tr><td><code>/swagger-ui.html</code></td><td>-</td><td>❌ No</td><td>-</td><td>API documentation</td></tr>
+</tbody></table>
+<hr>
+
+<h2>🚀 <strong>DEPLOYMENT ARCHITECTURE</strong></h2>
+
+<pre><code>DEVELOPMENT:
+┌────────────┐         ┌─────────────────────┐
+│  React Dev │ :3000   │  Spring Boot        │ :8080
+│  Server    │────────▶│  with H2 Database   │
+│            │  REST   │  (In-Memory)        │
+└────────────┘         └─────────────────────┘
+
+<p>PRODUCTION:</p>
+┌──────────────────────────────────────────────────────┐
+│  Nginx Reverse Proxy :80/:443                        │
+│  ├─ /     → React Build (Static Files)               │
+│  └─ /api/ → Spring Boot Backend                      │
+└──────────────────────────────────────────────────────┘
+<p>↓</p>
+┌───────────────────────┐
+│  Spring Boot App      │
+│  ├─ JWT Auth          │
+│  └─ REST APIs         │
+└───────────────────────┘
+<p>↓</p>
+┌───────────────────────┐
+│  MySQL/PostgreSQL     │
+│  (Persistent Database)│
+└───────────────────────┘</code></pre>
+
+<hr>
+
+<h2>🎯 <strong>ROLE-BASED ACCESS MATRIX</strong></h2>
+
+<table class="api-table">
+<thead><tr><th>Operation</th><th><span style="color: #007bff; font-weight: bold;">●</span> Anonymous</th><th><span style="color: #28a745; font-weight: bold;">●</span> USER</th><th><span style="color: #fd7e14; font-weight: bold;">●</span> ADMIN</th></tr></thead>
+<tbody>
+<tr><td>Signup</td><td>✅ Yes</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+<tr><td>Login</td><td>✅ Yes</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+<tr><td>View All Users</td><td>❌ No</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+<tr><td>View Own Profile</td><td>❌ No</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+<tr><td>Update Own Profile</td><td>❌ No</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+<tr><td>Update Any Profile</td><td>❌ No</td><td>❌ No</td><td>✅ Yes</td></tr>
+<tr><td>Delete User</td><td>❌ No</td><td>❌ No</td><td>✅ Yes</td></tr>
+<tr><td>Access H2 Console</td><td>✅ Yes*</td><td>✅ Yes*</td><td>✅ Yes*</td></tr>
+<tr><td>Access Swagger</td><td>✅ Yes</td><td>✅ Yes</td><td>✅ Yes</td></tr>
+</tbody></table>
+<p>*Dev environment only</p>
+
+<hr>
+
+<h2>📊 <strong>ERROR HANDLING SUMMARY</strong></h2>
+
+<table class="api-table">
+<thead><tr><th>Status</th><th>Color</th><th>Meaning</th><th>Common Causes</th></tr></thead>
+<tbody>
+<tr><td>200</td><td><span style="color: #28a745; font-weight: bold;">●</span></td><td>Success</td><td>Operation completed</td></tr>
+<tr><td>201</td><td><span style="color: #28a745; font-weight: bold;">●</span></td><td>Created</td><td>User registered</td></tr>
+<tr><td>400</td><td><span style="color: #dc3545; font-weight: bold;">●</span></td><td>Bad Request</td><td>Invalid input, duplicate email</td></tr>
+<tr><td>401</td><td><span style="color: #dc3545; font-weight: bold;">●</span></td><td>Unauthorized</td><td>Invalid/expired token</td></tr>
+<tr><td>403</td><td><span style="color: #dc3545; font-weight: bold;">●</span></td><td>Forbidden</td><td>Non-admin trying to delete</td></tr>
+<tr><td>404</td><td><span style="color: #dc3545; font-weight: bold;">●</span></td><td>Not Found</td><td>User doesn't exist</td></tr>
+<tr><td>500</td><td><span style="color: #dc3545; font-weight: bold;">●</span></td><td>Server Error</td><td>Database error, bug</td></tr>
+</tbody></table>
+<hr>
+
+<strong>🎉 End of Architecture Guide</strong> (10 Pages)
+
+<p>Default Admin: <strong>username:</strong> <code>admin</code> | <strong>password:</strong> <code>admin123</code></p>
+
+</body>
+</html>

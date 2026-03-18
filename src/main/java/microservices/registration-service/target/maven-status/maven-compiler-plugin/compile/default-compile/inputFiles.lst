@@ -1,0 +1,12 @@
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/entity/Role.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/exception/UserAlreadyExistsException.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/config/DataInitializer.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/exception/GlobalExceptionHandler.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/service/RegistrationService.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/entity/User.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/dto/SignupRequest.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/controller/RegistrationController.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/config/SecurityConfig.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/RegistrationServiceApplication.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/repository/UserRepository.java
+/Users/mac/task1/src/main/java/microservices/registration-service/src/main/java/com/registration/dto/RegistrationResponse.java

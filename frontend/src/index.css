@@ -1,0 +1,25 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #0e0e0e;
+  color: #eee;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #111; }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+button { font-family: inherit; }
+
+code {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+}
+
+pre {
+  font-family: 'DM Mono', monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

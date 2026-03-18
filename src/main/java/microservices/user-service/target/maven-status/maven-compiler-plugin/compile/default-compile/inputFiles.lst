@@ -1,0 +1,15 @@
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/security/JwtAuthenticationFilter.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/exception/UserNotFoundException.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/exception/UserAlreadyExistsException.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/entity/Role.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/security/UserDetailsServiceImpl.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/dto/UserResponse.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/security/JwtTokenProvider.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/repository/UserRepository.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/config/SecurityConfig.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/exception/GlobalExceptionHandler.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/dto/UserUpdateRequest.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/service/UserService.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/entity/User.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/UserServiceApplication.java
+/Users/mac/task1/src/main/java/microservices/user-service/src/main/java/com/users/controller/UserController.java

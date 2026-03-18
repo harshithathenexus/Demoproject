@@ -1,0 +1,15 @@
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/exception/InvalidCredentialsException.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/security/UserDetailsServiceImpl.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/dto/UserResponse.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/config/SecurityConfig.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/entity/User.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/repository/UserRepository.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/service/AuthService.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/dto/LoginRequest.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/AuthServiceApplication.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/entity/Role.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/dto/AuthResponse.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/security/JwtTokenProvider.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/controller/AuthController.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/security/JwtAuthenticationFilter.java
+/Users/mac/task1/src/main/java/microservices/auth-service/src/main/java/com/auth/exception/GlobalExceptionHandler.java
